@@ -1,8 +1,14 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { siteConfig } from '../config/site';
+import { jobs } from '../data/jobs';
 
 const cvLink = `mailto:${siteConfig.brand.cvEmail}`;
+const applyLink = (title: string) =>
+  `mailto:${siteConfig.brand.cvEmail}?subject=${encodeURIComponent(`Application: ${title}`)}`;
+// Each role gets its own link: /candidates/#principal-ai-engineer
+const jobId = (title: string) =>
+  title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 ---
 
 <Layout
@@ -34,6 +40,44 @@ const cvLink = `mailto:${siteConfig.brand.cvEmail}`;
       </div>
     </section>
 
+    <section class="candidate-jobs" id="open-roles" aria-labelledby="open-roles-title">
+      <div class="candidate-section-heading">
+        <div class="section-label">Open roles</div>
+        <h2 id="open-roles-title">Roles we’re hiring for now</h2>
+        <p>Current searches with our partners. Read the full brief, then send us your CV with the role in the subject line.</p>
+      </div>
+      <div class="candidate-jobs-list">
+        {jobs.map((job) => (
+          <article class="job-card" id={jobId(job.title)}>
+            <div class="job-card-head">
+              <div>
+                <span class="job-company">{job.company}</span>
+                <h3><a href={`#${jobId(job.title)}`}>{job.title}</a></h3>
+              </div>
+              <a class="job-apply" href={applyLink(job.title)}>Apply <span>↗</span></a>
+            </div>
+            <ul class="job-meta">
+              <li>{job.location}</li>
+              <li>{job.type}</li>
+            </ul>
+            <p class="job-summary">{job.summary}</p>
+            <details class="job-details">
+              <summary>Read the full brief</summary>
+              <div class="job-details-body">
+                <h4>The opportunity</h4>
+                {job.opportunity.map((text) => <p>{text}</p>)}
+                <h4>What you’ll own</h4>
+                <ul>{job.own.map((item) => <li>{item}</li>)}</ul>
+                <h4>What you bring</h4>
+                <ul>{job.bring.map((item) => <li>{item}</li>)}</ul>
+                <a class="job-apply" href={applyLink(job.title)}>Apply for this role <span>↗</span></a>
+              </div>
+            </details>
+          </article>
+        ))}
+      </div>
+    </section>
+
     <section class="candidate-cta-band">
       <div>
         <span>Open to the right thing?</span>
@@ -42,5 +86,19 @@ const cvLink = `mailto:${siteConfig.brand.cvEmail}`;
       <a class="candidate-cta" href={cvLink}>Share your CV <span>↗</span></a>
     </section>
   </div>
+
+  <script>
+    // Opening a link to one role scrolls to it and expands its full brief.
+    const openRoleFromHash = () => {
+      const id = decodeURIComponent(location.hash.slice(1));
+      const card = id ? document.getElementById(id) : null;
+      const details = card?.querySelector('details');
+      if (!card || !details) return;
+      details.open = true;
+      card.scrollIntoView({ block: 'start' });
+    };
+    openRoleFromHash();
+    window.addEventListener('hashchange', openRoleFromHash);
+  </script>
 
 </Layout>

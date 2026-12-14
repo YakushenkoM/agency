@@ -58,6 +58,7 @@ For a small change, use GitHub in your browser:
 | --- | --- |
 | Main Companies page | `src/agency/pages/index.astro` |
 | Candidates page | `src/agency/pages/candidates.astro` |
+| Open roles (vacancies) on the Candidates page | `src/agency/data/jobs.ts` |
 | Separate Pricing page | `src/agency/pages/pricing.astro` |
 | The holding/coming-soon page | `src/coming-soon/pages/index.astro` |
 | Main email address, brand name or description | `site.config.json` |
